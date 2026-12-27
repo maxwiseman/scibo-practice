@@ -10,7 +10,10 @@
     "format": "prettier --check . --ignore-path ../../.gitignore",
     "lint": "eslint",
     "start": "bun run with-env next start",
-    "with-env": "dotenv -e ../../.env --"
+    "with-env": "dotenv -e ../../.env --",
+    "test": "DATABASE_URL='' ROOM_DATABASE_URL='file::memory:' bun test tests",
+    "test:e2e": "bun run build && playwright test",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@scibo/api": "0.1.0",
@@ -22,17 +25,23 @@
     "@tailwindcss/postcss": "^4.1.12",
     "@tanstack/react-query": "5.85.6",
     "geist": "^1.3.1",
+    "idb": "^8.0.3",
     "katex": "^0.16.22",
+    "kokoro-q8-shards": "1.0.0",
+    "lucide-react": "^1.96.0",
     "motion": "^12.23.12",
-    "next": "15.5.7",
+    "next": "15.5.31",
+    "onnxruntime-node": "1.31.1",
+    "phonemizer": "1.2.1",
     "react": "19.1.1",
     "react-dom": "19.1.1",
-    "react-latex-next": "^3.0.0",
+    "sonner": "^2.0.7",
+    "speech-rule-engine": "4.1.6",
     "superjson": "2.2.2",
-    "tw-animate-css": "^1.3.7",
     "zod": "4.1.5"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@scibo/eslint-config": "0.3.0",
     "@scibo/prettier-config": "0.1.0",
     "@scibo/tailwind-config": "0.1.0",

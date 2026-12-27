@@ -7,7 +7,9 @@
     "types": ["node"],
     "baseUrl": ".",
     "paths": {
-      "~/*": ["./src/*"]
+      "~/*": ["./src/*"],
+      "@scibo/ui": ["../../packages/ui/src/index.ts"],
+      "@scibo/ui/*": ["../../packages/ui/src/*"]
     },
     "plugins": [{ "name": "next" }],
     "module": "esnext"

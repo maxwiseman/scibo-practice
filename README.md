@@ -1,239 +1,71 @@
-# create-t3-turbo
+# Scibo Practice
 
-This is a fork of `create-t3-app` modified to use [Better Auth](https://better-auth.com) instead of NextAuth.
+A Science Bowl practice room for solo drills, scrimmages and individual buzzer races. The web app opens directly to a question. The footer has **Settings** and **Multiplayer**. Click the accuracy percentage or ring to pause and open **Progress**. Press Escape to return to your answer.
 
-Better Auth is a framework-agnostic authentication and authorization library for TypeScript. It offers a comprehensive set of built-in features and a plugin ecosystem.
+## Run locally
 
-**Advantages of Better Auth:**
+Use Node.js 20.16 or newer and Bun 1.2.18 or newer. From the repo root, run
 
-- Native Expo support without any extra setup (including OAuth)
-- Preview deployments without the need for a separate proxy server
-- A lot more features available out of the box and through plugins
-
-## Installation
-
-> [!NOTE]
->
-> Make sure to follow the system requirements specified in [`package.json#engines`](./package.json#L4) before proceeding.
-
-## About
-
-Ever wondered how to migrate your T3 application into a monorepo? Stop right here! This is the perfect starter repo to get you running with the perfect stack!
-
-It uses [Turborepo](https://turborepo.org) and contains:
-
-```text
-.github
-  └─ workflows
-        └─ CI with pnpm cache setup
-.vscode
-  └─ Recommended extensions and settings for VSCode users
-apps
-  ├─ expo
-  |   ├─ Expo SDK 51
-  |   ├─ React Native using React 18
-  |   ├─ Navigation using Expo Router
-  |   ├─ Tailwind using NativeWind
-  |   └─ Typesafe API calls using tRPC
-  └─ next.js
-      ├─ Next.js 14
-      ├─ React 18
-      ├─ Tailwind CSS
-      └─ E2E Typesafe API Server & Client
-packages
-  ├─ api
-  |   └─ tRPC v11 router definition
-  ├─ auth
-  |   └─ Authentication using Better Auth.
-  ├─ db
-  |   └─ Typesafe db calls using Drizzle & Supabase
-  └─ ui
-      └─ Start of a UI package for the webapp using shadcn-ui
-tooling
-  ├─ eslint
-  |   └─ shared, fine-grained, eslint presets
-  ├─ prettier
-  |   └─ shared prettier configuration
-  ├─ tailwind
-  |   └─ shared tailwind configuration
-  └─ typescript
-      └─ shared tsconfig you can extend from
+```sh
+bun install --frozen-lockfile
+bun run --cwd apps/nextjs dev
 ```
 
-> In this template, we use `@scibo` as a placeholder for package names. As a user, you might want to replace it with your own organization or project name. You can use find-and-replace to change all the instances of `@scibo` to something like `@my-company` or `@project-name`.
+Open [localhost on port 3000](http://localhost:3000). No account or API keys are required. Without database settings the app uses 72 starter questions and stores rooms in SQLite on the server. Open a second browser profile to test a second player.
 
-## Quick Start
+## Practice
 
-> **Note**
-> The [db](./packages/db) package is preconfigured to use Supabase and is **edge-bound** with the [Vercel Postgres](https://github.com/vercel/storage/tree/main/packages/postgres) driver. If you're using something else, make the necessary modifications to the [schema](./packages/db/src/schema) as well as the [client](./packages/db/src/index.ts) and the [drizzle config](./packages/db/drizzle.config.ts). If you want to switch to non-edge database driver, remove `export const runtime = "edge";` [from all pages and api routes](https://github.com/t3-oss/create-t3-turbo/issues/634#issuecomment-1730240214).
+- Open **Settings** and expand **Questions** to choose topics, toss-ups or bonuses, answer format, and an optional sample set or round. Selecting a round enables packet order. A narrow selection can shorten the set.
+- Choose **Scrimmage** to earn the original 10-point bonus for every 4-point toss-up you get right, including a short answer you correct yourself. The length and format filters apply to the toss-ups. Each bonus has its own score.
+- Under **Practice**, set the selection mode, pace and length. Under **Reading**, set how questions appear. **Save drill** remembers the combination on this browser. Select a saved name to start, or use its menu to load, rename, replace or delete it.
+- **Adaptive** uses recent accuracy within each topic and format, interleaves missed questions and avoids repeating a prompt in a set. **Random**, **Bookmarks** and **Missed** let you direct the session.
+- **Reading mode** works with every pace. **Instant** shows the full question, **Word by word** reveals it at the selected speed and **Audio only** hides the question and the choices until review. Choose **Test audio** to check the voice and speed. For multiple choice, answer with W, X, Y or Z.
+- **Buzzer** lets you buzz during the reading or within five seconds of the end. An early buzz stops the reading. Typed toss-up answers get ten seconds. Bonuses get twenty seconds after reading. **Timed** gives you fifteen seconds on toss-ups and thirty on bonuses. **Untimed** lets you take as long as you like.
+- In **Audio only**, use **Repeat bonus** after the first reading to hear the entire bonus again, from the topic through the last choice. Your draft stays in place. The answer clock pauses during the replay and resumes with the time you had left. A live toss-up cannot be replayed.
+- Use the bookmark beside the question to save it. **Skip** sits beside **Check answer**. Pause and keyboard shortcuts are in the upper right. After grading, **Details** shows the explanation when available and where you buzzed. An early buzz marks the last visible word or lets you replay just the audio you heard.
+- When a set ends, you can **Practice again** or **Retry misses**. Expand **Scores by topic** for multi-topic sets or **Review answers** to see each solution. Longer sets start with the review closed.
+- Flag damaged text, formulas, audio or keys with **Report question** in the review menu. You can optionally hide the question from future solo sets. Reports are private to this browser. In **Progress** → **Questions**, choose **Reports** to edit or export them with question IDs and sources.
 
-To get it running, follow the steps below:
+## Progress
 
-### 1. Setup dependencies
+**Scores** groups accuracy and points by topic, toss-up or bonus, answer format or reading mode. Select a row to start a filtered drill. Trends compare the last ten answers with the previous ten. **Questions** starts with your three most recent answers. Use **Show more** to see older ones. Topic suggestions use recent distinct prompts, so repeatedly missing one question won’t dominate a recommendation. If your listening score trails your reading score on comparable questions, **Practice by ear** starts a five-question audio set in that topic.
 
-```bash
-# Install dependencies
-pnpm i
+Progress stays in IndexedDB in this browser. **Progress options** exports a filtered CSV or a complete JSON backup including saved drills, room presets and reports. Restore merges new entries and preserves existing corrections. If an older Scibo tab is holding the local database open, close that tab to finish the storage update.
 
-# Configure environment variables
-# There is an `.env.example` in the root directory you can use for reference
-cp .env.example .env
+## Keyboard shortcuts
 
-# Push the Drizzle schema to the database
-pnpm db:push
-```
+| Key               | Action                       |
+| ----------------- | ---------------------------- |
+| W, X, Y, Z or 1–4 | Select an answer             |
+| Enter             | Check the answer or continue |
+| Space             | Buzz in                      |
+| P                 | Pause solo practice          |
+| ?                 | Show shortcuts               |
 
-### 2. Configure Expo `dev`-script
+## Multiplayer
 
-#### Use iOS Simulator
+Choose **Teams** or **Free-for-all**, enter a name and create a room. Share the invite link or six-character code. Players can also join as spectators. In the lobby, the host can expand **Match**, **Questions**, **Reading** and **Rules** in **Settings**. Use **Save preset** to keep rules for next time. Loading a preset previews it until the host selects **Save settings**. Use **Room options** to balance teams or lock a room, and a player’s menu to assign a captain. All seated players need to be ready.
 
-1. Make sure you have XCode and XCommand Line Tools installed [as shown on expo docs](https://docs.expo.dev/workflow/ios-simulator).
+**Teams** supports four players per side, captains and substitutions. A correct toss-up earns 4 points and, in a scrimmage, the paired 10-point bonus. Only the captain submits a bonus answer. The team can exchange private suggestions during the bonus. A missed interruption can give the other side 4 points and a reread. A late miss gives the other side a fresh buzz window.
 
-   > **NOTE:** If you just installed XCode, or if you have updated it, you need to open the simulator manually once. Run `npx expo start` from `apps/expo`, and then enter `I` to launch Expo Go. After the manual launch, you can run `pnpm dev` in the root directory.
+**Free-for-all** defaults to toss-ups with one buzz per player per question. After a miss the remaining players can buzz. Turn on **Earn bonuses** to give the winner the paired bonus. In bonus-only drills, players rotate. A host can opt into a 4-point deduction for missed interruptions. Only players tied for first enter sudden death. The first correct toss-up wins.
 
-   ```diff
-   +  "dev": "expo start --ios",
-   ```
+In either mode, the host can choose any of the three reading modes and let Scibo check typed answers, or moderate the match and judge spoken answers. The host can pause, settle challenges, correct rulings, adjust scores, void bad questions, export a score sheet and run a rematch. The team format draws on the [National Science Bowl rules](https://science.osti.gov/-/media/wdts/nsb/pdf/NSB-Resources/Rules2027.pdf). Configurable timing and individual play are practice features.
 
-2. Run `pnpm dev` at the project root folder.
+During play, **Match controls** opens the roster and score sheet. After a match, expand **Player stats** or **Points by topic** for the breakdown. In larger free-for-alls, the results show the top three and your own standing first. Select **Show all** to see everyone. Expand a player’s name for their stats or **Match review** for individual questions. **Room options** includes the score sheet download.
 
-#### Use Android Emulator
+The host can choose **Practice together** to replay the questions nobody got right. The room keeps the roster and rules, starts with fresh scores and asks players to ready up again. Missed bonuses return to their original side when possible. Replayed toss-ups do not unlock extra bonuses. The host can choose **New questions** in the lobby to cancel the review.
 
-1. Install Android Studio tools [as shown on expo docs](https://docs.expo.dev/workflow/android-studio-emulator).
+Choose **Retry my misses** to open a solo set in a separate tab. The set includes only questions you missed in that match. Hidden questions and anything you have since answered correctly are left out. If the host starts a rematch while you are disconnected, rejoin with your saved seat to recover your results from the previous game.
 
-2. Change the `dev` script at `apps/expo/package.json` to open the Android emulator.
+### Voice
 
-   ```diff
-   +  "dev": "expo start --android",
-   ```
+- Enable **Buzzer sound** under **Match controls** to hear a short cue on this device when someone wins a buzz. In a shared room, one device can play the sound for everyone.
+- **Audio only** uses a [local English voice](./apps/nextjs/voice/README.md) running on your Scibo server. You need no speech API key or microphone. The first question can take a few seconds to prepare. The reader handles common science notation, though unusual formulas, names and PDF extraction errors can still sound wrong.
+- During automatic multiplayer, everyone hears the full recording on their own device. Use headphones if you share a room. A winning buzz stops playback for everyone. The team captain or individual with the floor can request a full bonus reread.
+- For untimed or timed text practice, use the speaker beside the question once the text is visible. In moderated matches, **Read aloud** plays on the moderator’s device. A complete reading starts the answer clock automatically. The moderator can also repeat a bonus for the group.
+- Tap the mic inside the answer field or beside a multiple-choice question to fill an editable draft. Review it and submit explicitly. On compatible browsers, **Set up on-device English** lets you [install the local language pack](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/install_static). Tap **Start listening** separately to turn on your mic. If you choose [browser speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) without on-device support, the browser may send your audio to its provider.
+- Choose **I’ll moderate** and enable blurt checks to offer players optional mic setup. Use a separate headset per player and [HTTPS or localhost](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia). Players can test sensitivity privately. Scibo analyzes sound locally and sends a flag to the moderator. It never uploads mic audio to the room server. A flag cannot change the score. Nearby speakers or noise can trigger alerts, and quiet speech can be missed.
+- Moderated play assumes everyone can hear the reader in person or on a separate call. The moderator recognizes buzzes and rules on answers. The app does not relay audio between devices.
 
-3. Run `pnpm dev` at the project root folder.
-
-### 3. Configuring Better Auth to work with Expo
-
-By default, Better Auth is configured to work in your development environment. However, when you’re ready to deploy your app, you’ll need to configure `trustedOrigins` in the `auth` package. This is a list of origins permitted to make requests to the auth server. Be sure to add your Expo scheme to this list and update it in `auth/src/expo.ts` to match your Expo scheme, which is set to "expo" by default.
-
-### 4a. When it's time to add a new UI component
-
-Run the `ui-add` script to add a new UI component using the interactive `shadcn/ui` CLI:
-
-```bash
-pnpm ui-add
-```
-
-When the component(s) has been installed, you should be good to go and start using it in your app.
-
-### 4b. When it's time to add a new package
-
-To add a new package, simply run `pnpm turbo gen init` in the monorepo root. This will prompt you for a package name as well as if you want to install any dependencies to the new package (of course you can also do this yourself later).
-
-The generator sets up the `package.json`, `tsconfig.json` and a `index.ts`, as well as configures all the necessary configurations for tooling around your package such as formatting, linting and typechecking. When the package is created, you're ready to go build out the package.
-
-## FAQ
-
-### Does the starter include Solito?
-
-No. Solito will not be included in this repo. It is a great tool if you want to share code between your Next.js and Expo app. However, the main purpose of this repo is not the integration between Next.js and Expo — it's the code splitting of your T3 App into a monorepo. The Expo app is just a bonus example of how you can utilize the monorepo with multiple apps but can just as well be any app such as Vite, Electron, etc.
-
-Integrating Solito into this repo isn't hard, and there are a few [official templates](https://github.com/nandorojo/solito/tree/master/example-monorepos) by the creators of Solito that you can use as a reference.
-
-### Does this pattern leak backend code to my client applications?
-
-No, it does not. The `api` package should only be a production dependency in the Next.js application where it's served. The Expo app, and all other apps you may add in the future, should only add the `api` package as a dev dependency. This lets you have full typesafety in your client applications, while keeping your backend code safe.
-
-If you need to share runtime code between the client and server, such as input validation schemas, you can create a separate `shared` package for this and import it on both sides.
-
-## Deployment
-
-### Next.js
-
-#### Prerequisites
-
-> **Note**
-> Please note that the Next.js application with tRPC must be deployed in order for the Expo app to communicate with the server in a production environment.
-
-#### Deploy to Vercel
-
-Let's deploy the Next.js application to [Vercel](https://vercel.com). If you've never deployed a Turborepo app there, don't worry, the steps are quite straightforward. You can also read the [official Turborepo guide](https://vercel.com/docs/concepts/monorepos/turborepo) on deploying to Vercel.
-
-1. Create a new project on Vercel, select the `apps/nextjs` folder as the root directory. Vercel's zero-config system should handle all configurations for you.
-
-2. Add your `DATABASE_URL` environment variable.
-
-3. Done! Your app should successfully deploy. Assign your domain and use that instead of `localhost` for the `url` in the Expo app so that your Expo app can communicate with your backend when you are not in development.
-
-### Auth Proxy
-
-Better Auth comes with an Auth Proxy that you can use to authenticate with OAuth providers in preview deployments. You don't need to deploy a septate server for this.
-
-### Expo
-
-Deploying your Expo application works slightly differently compared to Next.js on the web. Instead of "deploying" your app online, you need to submit production builds of your app to app stores, like [Apple App Store](https://www.apple.com/app-store) and [Google Play](https://play.google.com/store/apps). You can read the full [guide to distributing your app](https://docs.expo.dev/distribution/introduction), including best practices, in the Expo docs.
-
-1. Make sure to modify the `getBaseUrl` function to point to your backend's production URL:
-
-   <https://github.com/t3-oss/create-t3-turbo/blob/656965aff7db271e5e080242c4a3ce4dad5d25f8/apps/expo/src/utils/api.tsx#L20-L37>
-
-2. Let's start by setting up [EAS Build](https://docs.expo.dev/build/introduction), which is short for Expo Application Services. The build service helps you create builds of your app, without requiring a full native development setup. The commands below are a summary of [Creating your first build](https://docs.expo.dev/build/setup).
-
-   ```bash
-   # Install the EAS CLI
-   pnpm add -g eas-cli
-
-   # Log in with your Expo account
-   eas login
-
-   # Configure your Expo app
-   cd apps/expo
-   eas build:configure
-   ```
-
-3. After the initial setup, you can create your first build. You can build for Android and iOS platforms and use different [`eas.json` build profiles](https://docs.expo.dev/build-reference/eas-json) to create production builds or development, or test builds. Let's make a production build for iOS.
-
-   ```bash
-   eas build --platform ios --profile production
-   ```
-
-   > If you don't specify the `--profile` flag, EAS uses the `production` profile by default.
-
-4. Now that you have your first production build, you can submit this to the stores. [EAS Submit](https://docs.expo.dev/submit/introduction) can help you send the build to the stores.
-
-   ```bash
-   eas submit --platform ios --latest
-   ```
-
-   > You can also combine build and submit in a single command, using `eas build ... --auto-submit`.
-
-5. Before you can get your app in the hands of your users, you'll have to provide additional information to the app stores. This includes screenshots, app information, privacy policies, etc. _While still in preview_, [EAS Metadata](https://docs.expo.dev/eas/metadata) can help you with most of this information.
-
-6. Once everything is approved, your users can finally enjoy your app. Let's say you spotted a small typo; you'll have to create a new build, submit it to the stores, and wait for approval before you can resolve this issue. In these cases, you can use EAS Update to quickly send a small bugfix to your users without going through this long process. Let's start by setting up EAS Update.
-
-   The steps below summarize the [Getting started with EAS Update](https://docs.expo.dev/eas-update/getting-started/#configure-your-project) guide.
-
-   ```bash
-   # Add the `expo-updates` library to your Expo app
-   cd apps/expo
-   pnpm expo install expo-updates
-
-   # Configure EAS Update
-   eas update:configure
-   ```
-
-7. Before we can send out updates to your app, you have to create a new build and submit it to the app stores. For every change that includes native APIs, you have to rebuild the app and submit the update to the app stores. See steps 2 and 3.
-
-8. Now that everything is ready for updates, let's create a new update for `production` builds. With the `--auto` flag, EAS Update uses your current git branch name and commit message for this update. See [How EAS Update works](https://docs.expo.dev/eas-update/how-eas-update-works/#publishing-an-update) for more information.
-
-   ```bash
-   cd apps/expo
-   eas update --auto
-   ```
-
-   > Your OTA (Over The Air) updates must always follow the app store's rules. You can't change your app's primary functionality without getting app store approval. But this is a fast way to update your app for minor changes and bug fixes.
-
-9. Done! Now that you have created your production build, submitted it to the stores, and installed EAS Update, you are ready for anything!
-
-## References
-
-The stack originates from [create-t3-app](https://github.com/t3-oss/create-t3-app).
-
-A [blog post](https://jumr.dev/blog/t3-turbo) where I wrote how to migrate a T3 app into this.
+See the [web app guide](./apps/nextjs/README.md) for database configuration, hosting and tests.

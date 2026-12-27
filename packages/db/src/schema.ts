@@ -1,7 +1,9 @@
 import {
+  bigint,
   boolean,
   integer,
   json,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -61,4 +63,12 @@ export const questionSelect = createSelectSchema(question, {
       }),
     ),
   ]),
+});
+
+// Separate ephemeral practice data. Do not write gameplay to the question bank.
+export const practiceRoom = pgTable("scibo_practice_room", {
+  code: text("code").primaryKey(),
+  version: integer("version").notNull(),
+  contents: jsonb("contents").notNull(),
+  expiresAt: bigint("expires_at", { mode: "number" }).notNull(),
 });

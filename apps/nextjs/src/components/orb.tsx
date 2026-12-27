@@ -1,4 +1,4 @@
-import type { DetailedHTMLProps, HTMLAttributes, HTMLProps } from "react";
+import type { DetailedHTMLProps, HTMLAttributes } from "react";
 
 import { cn } from "@scibo/ui";
 

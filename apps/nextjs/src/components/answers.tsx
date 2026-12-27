@@ -1,166 +1,188 @@
 "use client";
 
-import type { HTMLProps } from "react";
-import { useEffect, useState } from "react";
-import Latex from "react-latex-next";
-
-import "katex/dist/katex.min.css";
-
-import type { z } from "zod";
-import { LayoutGroup, motion } from "motion/react";
+import type { ReactNode } from "react";
+import { Check, X } from "lucide-react";
 
 import { cn } from "@scibo/ui";
-import type { questionSelect } from "@scibo/db/schema";
-import { Button } from "@scibo/ui/button";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@scibo/ui/input-group";
 
-export function Answers({
-  className,
-  selection: externalSelection,
-  onSelectChange: externalOnSelectChange,
-  hideIncorrect = false,
-  correct = "",
-  locked = false,
-  answer,
-  ...props
-}: HTMLProps<HTMLDivElement> & {
-  // answers: {
-  //   answer: string;
-  //   letter: string;
-  //   correct: boolean;
-  // }[];
-  answer: z.infer<typeof questionSelect>["answer"];
-  hideIncorrect?: boolean;
-  correct?: string;
-  locked?: boolean;
+import type { PromptData } from "~/lib/questions";
+import { words } from "~/lib/questions";
+import { useKeys } from "./controls";
+import { ReviewText } from "./prompt";
+
+export interface AnswerProps {
+  question: PromptData;
   selection?: string;
-  onSelectChange?: (val: string) => void;
-}) {
-  console.log("Answers", answer);
-  const [internalSelection, internalOnSelectChange] = useState<
-    string | undefined
-  >(undefined);
-  const selection = externalSelection ?? internalSelection;
-  const onSelectChange = externalOnSelectChange ?? internalOnSelectChange;
-  // const [selected, setSelected] = useState(selection);
-  useEffect(() => {
-    if (typeof answer !== "object") return () => null;
-    const handleKeyPress = (event: KeyboardEvent) => {
-      answer.forEach((item, index) => {
-        if (event.key === item.letter.toLowerCase()) {
-          onSelectChange(item.letter);
-          // setSelected(item.letter);
-        }
-        if (event.key === (index + 1).toString()) {
-          onSelectChange(item.letter);
-          // setSelected(item.letter);
-        }
-      });
-    };
-    document.addEventListener("keydown", handleKeyPress);
-    return () => {
-      document.removeEventListener("keydown", handleKeyPress);
-    };
-  }, [answer, onSelectChange]);
-  if (typeof answer !== "object") return null;
-
-  return (
-    <LayoutGroup>
-      <div
-        className={cn(
-          "grid w-full grid-cols-1 gap-8 md:grid-cols-2",
-          className,
-        )}
-        {...props}
-      >
-        {answer.map((item) =>
-          (hideIncorrect && item.letter === correct) || !hideIncorrect ? (
-            <McqAnswerChoice
-              key={`${item.letter}-${item.answer}`}
-              letter={item.letter}
-              text={item.answer}
-              locked={locked}
-              onSelectChange={(val) => {
-                if (val) {
-                  onSelectChange(item.letter);
-                  // setSelected(item.letter);
-                }
-              }}
-              selected={selection == item.letter}
-            />
-          ) : null,
-        )}
-      </div>
-    </LayoutGroup>
-  );
+  onSelect?: (val: string) => void;
+  onSubmit?: () => void;
+  correct?: string;
+  focus?: boolean;
+  dictation?: ReactNode;
+  interrupted?: boolean;
+  buzzWord?: number;
 }
 
-export function McqAnswerChoice({
-  letter,
-  text,
-  onSelectChange,
-  selected,
-  locked = false,
-  className,
-}: HTMLProps<HTMLDivElement> & {
-  letter: string;
-  text: string;
-  onSelectChange: (val: boolean) => void;
-  selected: boolean;
-  locked?: boolean;
-}) {
-  return (
-    <div
-    // key={`mcq-button-${letter}`}
-    // layoutId={`mcq-button-${letter}`}
-    // layout
+export function Answers({
+  question,
+  selection = "",
+  onSelect,
+  onSubmit,
+  correct,
+  focus,
+  dictation,
+  interrupted,
+  buzzWord,
+}: AnswerProps) {
+  const interactive = !!onSelect && !correct;
+  useKeys((event) => {
+    if (!interactive || question.type !== "multipleChoice") return;
+    const selected = ["W", "X", "Y", "Z"].find(
+      (letter, index) =>
+        event.key.toUpperCase() === letter || event.key === String(index + 1),
+    );
+    if (selected) {
+      event.preventDefault();
+      onSelect(selected);
+    } else if (event.key === "Enter" && selection) {
+      event.preventDefault();
+      onSubmit?.();
+    }
+  });
+
+  const short = question.type === "shortAnswer";
+  const input = interactive && (short || interrupted) && (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (selection.trim()) onSubmit?.();
+      }}
     >
-      <button
-        onClick={() => {
-          if (!locked) onSelectChange(!selected);
-        }}
-        // className={cn(
-        //   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md p-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
-        // )}
-        className={cn(
-          "flex gap-6 rounded-md transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50",
-          { "cursor-default": locked, "opacity-50": locked && !selected },
-          className,
+      <InputGroup className="h-12 sm:h-14">
+        <InputGroupInput
+          autoFocus={focus}
+          value={selection}
+          onChange={(e) => onSelect(e.target.value)}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          maxLength={400}
+          className="h-full px-4 md:text-lg"
+          aria-label="Your answer"
+          placeholder={
+            short ? "Type your answer…" : "W, X, Y, Z or the exact choice…"
+          }
+        />
+        {dictation && (
+          <InputGroupAddon align="inline-end" className="pr-3">
+            {dictation}
+          </InputGroupAddon>
         )}
-        disabled={locked}
+      </InputGroup>
+    </form>
+  );
+  // On an interruption the player may name a choice before it was read.
+  // Show only the text already heard, plus a field for a verbal answer.
+  const choices = question.choices;
+  if (short || !choices.length) return input;
+  const lettersOnly = choices.length === 4 && choices.every((c) => !c.answer);
+  return (
+    <>
+      <div
+        role="group"
+        aria-label="Answer choices"
+        className={cn(
+          "grid w-full",
+          lettersOnly
+            ? "grid-cols-4 gap-3"
+            : "grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2 md:gap-y-8",
+        )}
       >
-        <motion.div
-          layout="position"
-          className={cn(
-            "flex aspect-square h-10 w-10 items-center justify-center rounded-md border border-input bg-background font-bold text-muted-foreground shadow-sm/4 transition-[font-weight,color,background-color,border-color,text-decoration-color,fill,stroke]",
-            {
-              "bg-accent/50 dark:bg-card font-bold text-accent-foreground":
-                selected,
-              "hover:bg-accent hover:text-accent-foreground": !locked,
-            },
-          )}
-        >
-          {letter}
-        </motion.div>
-        <div
-          className={cn(
-            "flex flex-col mt-2 gap-1 text-left text-muted-foreground transition-[font-weight]",
-            {
-              "font-semibold text-foreground": selected,
-            },
-          )}
-        >
-          <motion.div layout="position">
-            <Latex
-              delimiters={[
-                { left: "$$", right: "$$", display: false },
-                { left: "$", right: "$", display: false },
-              ]}
+        {choices.map(({ letter, answer }, index) => {
+          const offset = buzzWord
+            ? buzzWord -
+              words(question.prompt).length -
+              1 -
+              choices
+                .slice(0, index)
+                .reduce((n, c) => n + 1 + words(c.answer).length, 0)
+            : undefined;
+          const active = letter === selection.trim().toUpperCase();
+          const right = letter === correct;
+          const wrong = active && correct && !right;
+          return (
+            <button
+              key={letter}
+              data-choice=""
+              type="button"
+              disabled={!interactive}
+              aria-pressed={active}
+              onClick={() => onSelect?.(letter)}
+              className="group flex min-h-10 min-w-0 items-start gap-4 rounded-md text-left disabled:cursor-default sm:gap-6"
             >
-              {text}
-            </Latex>
-          </motion.div>
-        </div>
-      </button>
-    </div>
+              <span
+                className={cn(
+                  "border-input bg-background text-muted-foreground grid size-10 shrink-0 place-items-center rounded-md border font-semibold shadow-xs transition-colors",
+                  lettersOnly && "h-12 w-full text-lg",
+                  interactive &&
+                    !active &&
+                    "group-hover:bg-muted group-hover:text-foreground",
+                  active &&
+                    !correct &&
+                    "border-primary bg-primary text-primary-foreground",
+                  right && "text-success border-success/40 bg-success/10",
+                  wrong &&
+                    "text-destructive border-destructive/40 bg-destructive/10",
+                )}
+              >
+                {offset === 0 ? (
+                  <mark
+                    data-buzz-word=""
+                    title="Buzzed here"
+                    className="bg-primary/15 text-inherit underline underline-offset-4"
+                  >
+                    {letter}
+                  </mark>
+                ) : (
+                  letter
+                )}
+              </span>
+              {!lettersOnly && (
+                <span
+                  className={cn(
+                    "text-muted-foreground min-w-0 pt-2 text-base transition-colors",
+                    interactive && "group-hover:text-foreground",
+                    (active || right) && "text-foreground font-medium",
+                    right && "text-success",
+                    wrong && "text-destructive",
+                  )}
+                >
+                  <ReviewText text={answer} word={offset} />
+                  {right && (
+                    <Check
+                      className="ml-2 inline"
+                      size={16}
+                      aria-label="Correct answer"
+                    />
+                  )}
+                  {wrong && (
+                    <X
+                      className="ml-2 inline"
+                      size={16}
+                      aria-label="Incorrect answer"
+                    />
+                  )}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {input}
+    </>
   );
 }

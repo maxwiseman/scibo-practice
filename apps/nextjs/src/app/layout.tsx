@@ -3,51 +3,63 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 
 import { cn } from "@scibo/ui";
-import { ThemeProvider, ThemeToggle } from "@scibo/ui/theme";
-import { Toaster } from "@scibo/ui/toast";
+import { Toaster } from "@scibo/ui/sonner";
+import { ThemeProvider } from "@scibo/ui/theme";
 
-// import { TRPCReactProvider } from "~/trpc/react";
-
+import "katex/dist/katex.min.css";
 import "./globals.css";
 
+const title = "Scibo Practice";
+const description =
+  "Practice Science Bowl questions solo, race other players, or run a team scrimmage. Track your accuracy by topic.";
+
 export const metadata: Metadata = {
-  // metadataBase: new URL(
-  //   env.VERCEL_ENV === "production"
-  //     ? "https://turbo.t3.gg"
-  //     : "http://localhost:3000",
-  // ),
-  title: "Scibo Practice",
-  openGraph: {
-    title: "Scibo Practice",
-    siteName: "Scibo Practice",
+  applicationName: title,
+  manifest: "/manifest.webmanifest",
+  title: { default: title, template: `%s · ${title}` },
+  description,
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48 64x64 128x128 256x256" },
+      { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
+    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
   },
+  openGraph: {
+    type: "website",
+    title,
+    description,
+    siteName: title,
+  },
+  twitter: { card: "summary", title, description },
 };
 
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "white" },
-    { media: "(prefers-color-scheme: dark)", color: "black" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
   ],
 };
 
 export default function RootLayout(props: { children: React.ReactNode }) {
   return (
-    <html className="h-full" lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body
         className={cn(
-          "h-full bg-background text-foreground antialiased",
+          "bg-background text-foreground flex min-h-dvh flex-col antialiased",
           GeistSans.className,
           GeistSans.variable,
           GeistMono.variable,
         )}
       >
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          {/* <TRPCReactProvider>{props.children}</TRPCReactProvider> */}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
           {props.children}
-          <div className="absolute bottom-4 right-4">
-            <ThemeToggle />
-          </div>
-          <Toaster />
+          <Toaster position="top-center" duration={1800} />
         </ThemeProvider>
       </body>
     </html>

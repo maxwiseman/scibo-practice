@@ -1,17 +1,23 @@
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "new-york",
+  "style": "radix-nova",
   "rsc": true,
   "tsx": true,
   "tailwind": {
-    "config": "../../tooling/tailwind/web.ts",
-    "css": "unused.css",
-    "baseColor": "zinc",
+    "config": "",
+    "css": "src/styles.css",
+    "baseColor": "neutral",
     "cssVariables": true
   },
   "aliases": {
-    "utils": "@scibo/ui",
-    "components": "src/",
-    "ui": "src/"
-  }
+    "components": "@scibo/ui",
+    "ui": "@scibo/ui",
+    "utils": "@scibo/ui/lib/utils",
+    "hooks": "@scibo/ui/hooks",
+    "lib": "@scibo/ui/lib"
+  },
+  "menuColor": "default",
+  "menuAccent": "subtle",
+  "rtl": false,
+  "iconLibrary": "lucide"
 }
